@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>TempMail Pro · Lê Viết Tấn Khang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ----- RESET & BASE ----- */
+    *{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --bg:#080c10; --bg2:#0e1318; --bg3:#141a22; --surface:#19202a; --surface2:#1f2836;
+      --border:#232d3a; --border2:#2a3545; --accent:#00d4a0; --accent2:#00b589;
+      --accent-glow:rgba(0,212,160,0.18); --text:#e2eaf4; --text2:#8da0b4; --text3:#546272;
+      --danger:#ff4b6e; --warn:#f59e0b; --coin:#fbbf24; --radius:14px; --radius-sm:8px;
+      --shadow:0 8px 32px rgba(0,0,0,0.5);
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:6px;height:6px;}
+    ::-webkit-scrollbar-track{background:var(--bg2);}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+    .view{display:none;min-height:100vh;}
+    .view.active{display:flex;}
+    /* ----- AUTH ----- */
+    #view-login,#view-register{
+      flex-direction:column;justify-content:center;align-items:center;
+      background:radial-gradient(ellipse at 50% 0%,rgba(0,212,160,0.08) 0%,transparent 65%),var(--bg);
+      padding:20px;
+    }
+    .auth-logo{font-family:'Space Mono',monospace;font-size:1.7em;font-weight:700;color:var(--accent);letter-spacing:-1px;margin-bottom:8px;text-align:center;}
+    .auth-sub{color:var(--text3);font-size:0.88em;text-align:center;margin-bottom:32px;}
+    .auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.03);}
+    .auth-title{font-size:1.5em;font-weight:600;color:#fff;margin-bottom:24px;text-align:center;}
+    .form-group{margin-bottom:18px;}
+    .form-label{display:block;font-size:0.82em;font-weight:500;color:var(--text2);margin-bottom:7px;letter-spacing:0.4px;text-transform:uppercase;}
+    .form-input{
+      width:100%;padding:13px 16px;background:var(--bg2);border:1px solid var(--border);
+      border-radius:var(--radius-sm);color:#fff;font-size:0.97em;font-family:'DM Sans',sans-serif;
+      transition:all 0.25s;outline:none;
+    }
+    .form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+    .checkbox-row{display:flex;align-items:center;gap:9px;}
+    .checkbox-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;
+      border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.97em;
+      font-weight:600;cursor:pointer;transition:all 0.25s;text-decoration:none;white-space:nowrap;
+    }
+    .btn-full{width:100%;}
+    .btn-primary{background:var(--accent);color:#000;}
+    .btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,212,160,0.35);}
+    .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+    .btn-ghost:hover{background:var(--border);border-color:var(--border2);}
+    .btn-danger{background:rgba(255,75,110,0.12);color:var(--danger);border:1px solid rgba(255,75,110,0.2);}
+    .btn-danger:hover{background:rgba(255,75,110,0.2);}
+    .btn-coin{background:rgba(251,191,36,0.12);color:var(--coin);border:1px solid rgba(251,191,36,0.25);}
+    .btn-sm{padding:8px 14px;font-size:0.87em;}
+    .btn-xs{padding:5px 10px;font-size:0.8em;}
+    .auth-link-row{text-align:center;margin-top:22px;font-size:0.9em;color:var(--text2);}
+    .auth-link-row a{color:var(--accent);text-decoration:none;}
+    .msg{padding:11px 14px;border-radius:var(--radius-sm);font-size:0.9em;margin-bottom:16px;text-align:center;}
+    .msg-error{background:rgba(255,75,110,0.1);color:var(--danger);border:1px solid rgba(255,75,110,0.2);}
+    .msg-success{background:rgba(0,212,160,0.1);color:var(--accent);border:1px solid rgba(0,212,160,0.2);}
+    .auth-footer{margin-top:20px;text-align:center;font-size:0.82em;color:var(--text3);}
+    .auth-footer span{color:var(--accent);}
+    /* ----- DASHBOARD ----- */
+    #view-dashboard{flex-direction:column;}
+    .navbar{
+      background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:58px;
+      display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;
+      backdrop-filter:blur(12px);
+    }
+    .navbar-left{display:flex;align-items:center;gap:14px;}
+    .nav-brand{font-family:'Space Mono',monospace;font-size:1.25em;font-weight:700;color:var(--accent);}
+    .menu-toggle{
+      background:var(--surface2);border:1px solid var(--border);color:var(--text2);
+      padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;display:none;
+    }
+    .navbar-right{display:flex;align-items:center;gap:10px;}
+    .user-badge{background:var(--surface2);border:1px solid var(--border);padding:5px 13px;border-radius:30px;font-size:0.88em;color:var(--text2);}
+    .coin-badge{
+      background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);padding:5px 12px;
+      border-radius:30px;font-size:0.88em;color:var(--coin);font-weight:600;cursor:pointer;
+      display:flex;align-items:center;gap:5px;
+    }
+    .logout-link{
+      background:var(--surface2);border:1px solid var(--border);color:var(--danger);
+      padding:5px 13px;border-radius:30px;font-size:0.88em;text-decoration:none;
+    }
+    .status-bar{
+      background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 24px;
+      display:flex;align-items:center;justify-content:space-between;font-size:0.83em;color:var(--text3);
+      flex-wrap:wrap;gap:8px;
+    }
+    .online-dot{display:flex;align-items:center;gap:6px;color:var(--accent);}
+    .online-dot::before{content:'';width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--accent-glow);}50%{opacity:0.7;box-shadow:0 0 0 5px transparent;}}
+    .main-layout{
+      display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px;
+      max-width:1600px;margin:0 auto;width:100%;flex:1;
+    }
+    .sidebar{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px;height:fit-content;position:sticky;top:78px;
+    }
+    .main-panel{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      padding:20px;min-height:540px;
+    }
+    .section-title{
+      font-size:1.05em;font-weight:600;color:#fff;margin-bottom:16px;padding-bottom:12px;
+      border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;
+    }
+    .section-title::before{content:'▍';color:var(--accent);}
+    .email-list{list-style:none;max-height:460px;overflow-y:auto;padding-right:4px;}
+    .email-item{
+      background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;
+      margin-bottom:10px;cursor:pointer;transition:all 0.25s;
+    }
+    .email-item:hover{border-color:var(--accent);transform:translateY(-1px);}
+    .email-item.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:rgba(0,212,160,0.04);}
+    .email-addr{font-weight:600;color:#fff;word-break:break-all;font-size:0.9em;margin-bottom:7px;}
+    .email-meta{font-size:0.78em;color:var(--text3);}
+    .mail-item{
+      background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;
+      margin-bottom:10px;cursor:pointer;transition:all 0.25s;
+    }
+    .mail-item:hover{border-color:var(--accent);}
+    .mail-sender{font-weight:600;color:var(--accent);margin-bottom:5px;}
+    .mail-subject{color:var(--text);margin:5px 0;}
+    .mail-time{font-size:0.77em;color:var(--text3);}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text3);}
+    .empty-state-icon{font-size:3em;margin-bottom:14px;opacity:0.4;display:block;}
+    .loading-spin{text-align:center;padding:40px;color:var(--accent);}
+    .header-actions{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+      flex-wrap:wrap;gap:12px;
+    }
+    .email-badge{
+      background:var(--bg2);border:1px solid var(--border);padding:7px 14px;
+      border-radius:30px;color:var(--accent);font-size:0.87em;word-break:break-all;
+    }
+    .modal-overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+      justify-content:center;align-items:center;z-index:500;
+    }
+    .modal-overlay.open{display:flex;}
+    .modal-box{
+      background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+      padding:28px;width:90%;max-width:560px;max-height:82vh;overflow-y:auto;
+    }
+    .modal-title{font-size:1.15em;color:#fff;margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--border);}
+    .modal-body{color:var(--text);line-height:1.6;margin-bottom:20px;}
+    .modal-actions{display:flex;gap:10px;margin-top:20px;}
+    .mail-content-area{font-family:'DM Sans',sans-serif;line-height:1.7;color:var(--text);}
+    .mail-content-area img{max-width:100%;height:auto;}
+    .coin-panel{
+      background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.18);
+      border-radius:12px;padding:16px;margin-top:16px;
+    }
+    .coin-amount{font-family:'Space Mono',monospace;font-size:2em;font-weight:700;color:var(--coin);text-align:center;margin:10px 0;}
+    .sub-status{text-align:center;font-size:0.82em;padding:6px 12px;border-radius:30px;display:inline-block;}
+    .sub-active{background:rgba(0,212,160,0.12);color:var(--accent);border:1px solid rgba(0,212,160,0.25);}
+    .sub-expired{background:rgba(255,75,110,0.1);color:var(--danger);border:1px solid rgba(255,75,110,0.2);}
+    .shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+    .shop-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+    .shop-card-price{font-size:1.4em;font-weight:700;color:var(--coin);}
+    .support-btn{
+      position:fixed;bottom:24px;right:24px;z-index:300;background:var(--accent);color:#000;
+      border:none;border-radius:50px;padding:12px 20px;font-weight:700;cursor:pointer;
+      box-shadow:0 8px 28px rgba(0,212,160,0.45);display:flex;align-items:center;gap:8px;
+    }
+    .support-window{
+      display:none;position:fixed;bottom:80px;right:24px;z-index:400;width:340px;
+      max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--border2);
+      border-radius:18px;overflow:hidden;
+    }
+    .support-window.open{display:flex;flex-direction:column;}
+    .support-header{background:var(--surface2);padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+    .support-messages{flex:1;padding:14px;overflow-y:auto;max-height:260px;background:var(--bg2);display:flex;flex-direction:column;gap:10px;}
+    .support-msg{padding:9px 13px;border-radius:10px;font-size:0.88em;max-width:85%;}
+    .support-msg.user{background:var(--accent);color:#000;align-self:flex-end;}
+    .support-msg.admin{background:var(--surface2);color:var(--text);align-self:flex-start;}
+    .support-msg.system{background:transparent;color:var(--text3);align-self:center;}
+    .support-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface);}
+    .support-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;color:#fff;resize:none;}
+    .support-send{background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 14px;cursor:pointer;}
+    #view-admin{flex-direction:column;background:var(--bg);}
+    .admin-header{background:rgba(255,75,110,0.08);border-bottom:1px solid rgba(255,75,110,0.2);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+    .admin-title{font-family:'Space Mono',monospace;color:var(--danger);font-size:1.15em;}
+    .admin-content{max-width:1100px;margin:24px auto;padding:0 20px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+    .admin-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+    .toast-container{position:fixed;top:70px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+    .toast{
+      background:var(--surface2);border:1px solid var(--border2);border-radius:10px;
+      padding:12px 18px;font-size:0.9em;color:var(--text);box-shadow:var(--shadow);
+      animation:toastIn 0.3s;display:flex;align-items:center;gap:10px;
+    }
+    @keyframes toastIn{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+    @media(max-width:768px){
+      .menu-toggle{display:block;}
+      .main-layout{grid-template-columns:1fr;padding:12px;}
+      .sidebar{position:fixed;left:-110%;top:58px;width:85%;height:calc(100vh - 58px);z-index:150;border-radius:0 var(--radius) var(--radius) 0;overflow-y:auto;transition:left 0.3s;}
+      .sidebar.open{left:0;}
+      .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:140;}
+      .sidebar-overlay.open{display:block;}
+      .admin-content{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="view-login" class="view active">
+  <div class="auth-logo">⚡ TempMail Pro</div>
+  <div class="auth-sub">Email tạm thời · Bảo mật, nhanh, mượt</div>
+  <div class="auth-card">
+    <div class="auth-title">🔐 Đăng nhập</div>
+    <div id="login-msg"></div>
+    <div class="form-group"><label class="form-label">Tên đăng nhập</label><input class="form-input" id="login-user" placeholder="Nhập tài khoản..."></div>
+    <div class="form-group"><label class="form-label">Mật khẩu</label><input class="form-input" id="login-pass" type="password" placeholder="Nhập mật khẩu..."></div>
+    <div class="form-group checkbox-row"><input type="checkbox" id="remember-me"><label for="remember-me">Ghi nhớ 30 ngày</label></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Đăng nhập</button>
+  </div>
+  <div class="auth-link-row">Chưa có tài khoản? <a href="#" onclick="showView('register')">Đăng ký</a></div>
+  <div class="auth-footer">by <span>Lê Viết Tấn Khang</span> · 0383376202</div>
+</div>
+
+<!-- REGISTER VIEW -->
+<div id="view-register" class="view">
+  <div class="auth-logo">⚡ TempMail Pro</div>
+  <div class="auth-sub">Nhận 10 xu miễn phí sau đăng ký</div>
+  <div class="auth-card">
+    <div class="auth-title">📝 Đăng ký</div>
+    <div id="reg-msg"></div>
+    <div class="form-group"><label class="form-label">Tên đăng nhập</label><input class="form-input" id="reg-user" placeholder="Tối thiểu 4 ký tự"></div>
+    <div class="form-group"><label class="form-label">Mật khẩu</label><input class="form-input" id="reg-pass" type="password" placeholder="Tối thiểu 6 ký tự"></div>
+    <div class="form-group"><label class="form-label">Xác nhận mật khẩu</label><input class="form-input" id="reg-pass2" type="password" placeholder="Nhập lại mật khẩu"></div>
+    <button class="btn btn-primary btn-full" onclick="doRegister()">Tạo tài khoản</button>
+  </div>
+  <div class="auth-link-row">Đã có tài khoản? <a href="#" onclick="showView('login')">Đăng nhập</a></div>
+  <div class="auth-footer">by <span>Lê Viết Tấn Khang</span> · 0383376202</div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="view-dashboard" class="view">
+  <nav class="navbar">
+    <div class="navbar-left"><button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="nav-brand">⚡ TempMail</div></div>
+    <div class="navbar-right">
+      <div class="coin-badge" onclick="openCoinModal()">🪙 <span id="nav-coins">0</span> xu</div>
+      <div class="user-badge">👤 <span id="nav-username"></span></div>
+      <a href="#" class="logout-link" onclick="doLogout()">Đăng xuất</a>
+    </div>
+  </nav>
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <div class="status-bar">
+    <span>🔐 <strong id="sb-username"></strong></span>
+    <span class="online-dot">Online</span>
+    <span id="sb-sub-info"></span>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar" id="sidebar">
+      <h3 class="section-title">Email của tôi</h3>
+      <button class="btn btn-primary btn-full" onclick="createNewEmail()">✨ Tạo email mới</button>
+      <ul class="email-list" id="emailList"><li class="loading-spin"></li></ul>
+      <div class="coin-panel">
+        <div style="font-size:0.82em;color:var(--text3);text-align:center;">Xu của bạn</div>
+        <div class="coin-amount" id="sidebar-coins">0</div>
+        <div style="text-align:center;"><span id="sidebar-sub-badge" class="sub-status sub-expired">Chưa kích hoạt</span></div>
+        <button class="btn btn-coin btn-full btn-sm" onclick="openCoinModal()">🪙 Quản lý xu</button>
+      </div>
+    </div>
+    <div class="main-panel">
+      <div class="header-actions">
+        <h3 class="section-title" style="margin-bottom:0;">Hộp thư đến</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <span class="email-badge" id="currentEmailDisplay">Chưa chọn email</span>
+          <button class="btn btn-ghost btn-sm" onclick="checkMailbox()">⟳ Làm mới</button>
+        </div>
+      </div>
+      <div id="mailbox"><div class="empty-state"><span class="empty-state-icon">📭</span>Chọn email từ danh sách</div></div>
+    </div>
+  </div>
+  <div style="text-align:center;padding:18px;color:var(--text3);border-top:1px solid var(--border);">by <span style="color:var(--accent);">Lê Viết Tấn Khang</span> · 0383376202</div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div id="view-admin" class="view">
+  <div class="admin-header">
+    <div class="admin-title">🛡️ ADMIN · Lê Viết Tấn Khang</div>
+    <div><span style="color:var(--text3);">📞 0383376202</span> <a href="#" class="logout-link" onclick="doLogout()">Đăng xuất</a></div>
+  </div>
+  <div class="admin-content">
+    <div class="admin-card"><div class="admin-card-title">📨 Hỗ trợ (<span id="admin-ticket-count">0</span>)</div><div id="admin-tickets"></div></div>
+    <div class="admin-card"><div class="admin-card-title">👥 Người dùng (<span id="admin-user-count">0</span>)</div><div id="admin-users"></div></div>
+  </div>
+</div>
+
+<!-- SUPPORT -->
+<button class="support-btn" id="support-fab" onclick="toggleSupport()" style="display:none;">💬 Hỗ trợ</button>
+<div class="support-window" id="support-window">
+  <div class="support-header"><div class="support-header-title">💬 Hỗ trợ</div><button class="support-close" onclick="toggleSupport()">✕</button></div>
+  <div class="support-messages" id="support-messages"></div>
+  <div class="support-input-row"><textarea class="support-input" id="support-input" placeholder="Nhập câu hỏi..." rows="1"></textarea><button class="support-send" onclick="sendSupportMsg()">➤</button></div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-mail"><div class="modal-box"><div class="modal-title" id="modal-mail-title">📧 Nội dung</div><div class="modal-body" id="modal-mail-body"></div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-mail')">Đóng</button></div></div></div>
+<div class="modal-overlay" id="modal-delete"><div class="modal-box"><div class="modal-title">🗑️ Xác nhận xóa</div><div class="modal-body">Xóa email <strong id="delete-email-name"></strong> ?</div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-delete')">Hủy</button><button class="btn btn-danger" onclick="confirmDelete()">Xóa</button></div></div></div>
+<div class="modal-overlay" id="modal-coin"><div class="modal-box"><div class="modal-title">🪙 Xu & Gói</div><div class="modal-body"><div style="text-align:center;"><div class="coin-amount" id="modal-coin-amount">0</div><div id="modal-sub-status"></div></div><div style="margin:18px 0;"><button class="btn btn-coin btn-full" onclick="collectCoins()">🎁 Nhặt xu hàng ngày</button></div><div class="shop-grid"><div class="shop-card"><div class="shop-card-price">10 🪙</div><div class="shop-card-label">1 Tháng</div><button class="btn btn-primary btn-full btn-sm" onclick="buyPlan('month',10)">Kích hoạt</button></div><div class="shop-card"><div class="shop-card-price">30 🪙</div><div class="shop-card-label">1 Năm</div><button class="btn btn-primary btn-full btn-sm" onclick="buyPlan('year',30)">Kích hoạt</button></div></div></div><div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('modal-coin')">Đóng</button></div></div></div>
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ==================== CONFIG ====================
+const API_BASE = 'http://localhost:5000';  // Flask backend
+
+// ==================== STORAGE (local) ====================
+const STORAGE_USERS = 'tm_users';
+const STORAGE_SESSION = 'tm_session';
+const STORAGE_SUPPORT = 'tm_support';
+
+function getUsers(){ return JSON.parse(localStorage.getItem(STORAGE_USERS)||'{}'); }
+function saveUsers(u){ localStorage.setItem(STORAGE_USERS, JSON.stringify(u)); }
+function getSession(){ return JSON.parse(sessionStorage.getItem(STORAGE_SESSION) || localStorage.getItem(STORAGE_SESSION) || 'null'); }
+function setSession(data, remember){
+  sessionStorage.setItem(STORAGE_SESSION, JSON.stringify(data));
+  if(remember) localStorage.setItem(STORAGE_SESSION, JSON.stringify(data));
+}
+function clearSession(){ sessionStorage.removeItem(STORAGE_SESSION); localStorage.removeItem(STORAGE_SESSION); }
+
+// ==================== UTILS ====================
+function toast(msg, type='info'){
+  const el = document.createElement('div'); el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='success'?'✅':type==='error'?'❌':'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),400); },3000);
+}
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.getElementById('support-fab').style.display = (name==='dashboard')?'flex':'none';
+}
+function showMsg(el, type, msg){ el.className = `msg msg-${type}`; el.textContent = msg; }
+async function hashPwd(p){ const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ==================== AUTH ====================
+async function doRegister(){
+  const user = document.getElementById('reg-user').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  const msg = document.getElementById('reg-msg');
+  if(user.length<4) return showMsg(msg,'error','Tên đăng nhập tối thiểu 4 ký tự');
+  if(pass.length<6) return showMsg(msg,'error','Mật khẩu tối thiểu 6 ký tự');
+  if(pass!==pass2) return showMsg(msg,'error','Mật khẩu không khớp');
+  const users = getUsers();
+  if(users[user]) return showMsg(msg,'error','Tên đăng nhập đã tồn tại');
+  const hash = await hashPwd(pass);
+  users[user] = { password: hash, created: new Date().toISOString(), coins:10, sub:{active:false,expires:null}, lastCollect:null };
+  saveUsers(users);
+  showMsg(msg,'success','Đăng ký thành công! Đang chuyển...');
+  setTimeout(()=>showView('login'),1500);
+}
+
+async function doLogin(){
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const remember = document.getElementById('remember-me').checked;
+  const msg = document.getElementById('login-msg');
+  if(!user||!pass) return showMsg(msg,'error','Nhập đầy đủ thông tin');
+  // Admin hardcode
+  if(user==='tankhang' && pass==='leviettankhang'){
+    setSession({username:'tankhang',isAdmin:true}, remember);
+    showAdminPanel(); return;
+  }
+  const users = getUsers();
+  const u = users[user];
+  if(!u) return showMsg(msg,'error','Tài khoản không tồn tại');
+  const hash = await hashPwd(pass);
+  if(u.password !== hash) return showMsg(msg,'error','Sai mật khẩu');
+  setSession({username:user}, remember);
+  showDashboard(user);
+}
+
+function doLogout(){ clearSession(); currentEmail=null; showView('login'); }
+
+// ==================== DASHBOARD ====================
+let currentEmail = null, emailToDelete = null;
+function showDashboard(username){
+  showView('dashboard');
+  document.getElementById('nav-username').textContent = username;
+  document.getElementById('sb-username').textContent = username;
+  loadCoinsAndSub();
+  loadEmails();
+}
+function loadCoinsAndSub(){
+  const sess = getSession(); if(!sess) return;
+  const users = getUsers(); const u = users[sess.username];
+  if(!u) return;
+  const coins = u.coins||0;
+  document.getElementById('nav-coins').textContent = coins;
+  document.getElementById('sidebar-coins').textContent = coins;
+  const active = u.sub?.active && new Date(u.sub.expires) > new Date();
+  const badge = document.getElementById('sidebar-sub-badge');
+  const sbInfo = document.getElementById('sb-sub-info');
+  if(active){
+    badge.className='sub-status sub-active'; badge.textContent='✅ Hết hạn '+new Date(u.sub.expires).toLocaleDateString('vi-VN');
+    sbInfo.innerHTML = `<span style="color:var(--accent);">✅ Hết hạn: ${new Date(u.sub.expires).toLocaleDateString('vi-VN')}</span>`;
+  }else{
+    badge.className='sub-status sub-expired'; badge.textContent='❌ Chưa kích hoạt';
+    sbInfo.innerHTML = `<span style="color:var(--danger);">❌ Chưa kích hoạt</span>`;
+  }
+}
+function isSubActive(){
+  const sess = getSession(); if(!sess) return false;
+  const u = getUsers()[sess.username];
+  return u?.sub?.active && new Date(u.sub.expires) > new Date();
+}
+
+// ==================== EMAIL (gọi Flask API) ====================
+async function apiCall(endpoint, options={}){
+  const resp = await fetch(API_BASE+endpoint, {credentials:'include',...options});
+  if(!resp.ok) throw new Error('Lỗi mạng');
+  return resp.json();
+}
+async function loadEmails(){
+  const sess = getSession(); if(!sess) return;
+  try{
+    const data = await apiCall('/api/emails');
+    renderEmailList(data.emails||[]);
+  }catch(e){ toast('Không thể tải email: '+e.message,'error'); }
+}
+function renderEmailList(emails){
+  const el = document.getElementById('emailList');
+  if(!emails.length){ el.innerHTML = '<li style="list-style:none"><div class="empty-state">Chưa có email</div></li>'; return; }
+  el.innerHTML = emails.map(e=>`
+    <li style="list-style:none"><div class="email-item ${currentEmail===e.email?'active':''}" onclick="selectEmail('${e.email}')">
+      <div class="email-addr">${e.email}</div>
+      <div class="email-meta">📅 ${new Date(e.created_at).toLocaleString('vi-VN')}<br>⏰ ${new Date(e.last_used).toLocaleString('vi-VN')}</div>
+      <button class="btn btn-danger btn-xs" style="margin-top:8px;" onclick="event.stopPropagation();showDeleteModal('${e.email}')">🗑️ Xóa</button>
+    </div></li>`).join('');
+}
+async function createNewEmail(){
+  if(!isSubActive()){ toast('Cần kích hoạt gói!','error'); openCoinModal(); return; }
+  try{
+    const data = await apiCall('/api/create_email',{method:'POST'});
+    if(data.success){ toast('Tạo email: '+data.email,'success'); loadEmails(); selectEmail(data.email); }
+    else toast(data.error,'error');
+  }catch(e){ toast('Lỗi tạo email','error'); }
+}
+async function selectEmail(email){
+  currentEmail = email;
+  document.getElementById('currentEmailDisplay').textContent = email;
+  document.querySelectorAll('.email-item').forEach(el=>el.classList.remove('active'));
+  [...document.querySelectorAll('.email-item')].find(el=>el.querySelector('.email-addr')?.textContent===email)?.classList.add('active');
+  if(window.innerWidth<=768) toggleSidebar();
+  checkMailbox();
+}
+async function checkMailbox(){
+  if(!currentEmail){ toast('Chọn email trước','error'); return; }
+  const mb = document.getElementById('mailbox');
+  mb.innerHTML = '<div class="loading-spin">Đang kiểm tra...</div>';
+  try{
+    const data = await apiCall(`/api/check_mailbox?email=${encodeURIComponent(currentEmail)}`);
+    if(data.success){
+      if(data.mails?.length){
+        mb.innerHTML = data.mails.map(m=>`<div class="mail-item" onclick="showMailContent('${m.id}','${currentEmail}')">
+          <div class="mail-sender">📧 ${escHtml(m.sender)}</div>
+          <div class="mail-subject">📝 ${escHtml(m.subject)}</div>
+          <div class="mail-time">${m.time}</div>
+        </div>`).join('');
+      }else mb.innerHTML = '<div class="empty-state"><span class="empty-state-icon">📭</span>Hộp thư trống</div>';
+    }else mb.innerHTML = `<div class="empty-state">❌ ${data.error}</div>`;
+  }catch(e){ mb.innerHTML = '<div class="empty-state">❌ Lỗi kết nối</div>'; }
+}
+async function showMailContent(mailId, email){
+  document.getElementById('modal-mail-title').textContent = 'Đang tải...';
+  document.getElementById('modal-mail-body').innerHTML = '<div class="loading-spin"></div>';
+  openModal('modal-mail');
+  try{
+    const data = await apiCall(`/api/get_mail_content?mail_id=${mailId}&email=${encodeURIComponent(email)}`);
+    if(data.success){
+      document.getElementById('modal-mail-title').textContent = '📧 Nội dung';
+      document.getElementById('modal-mail-body').innerHTML = `<div class="mail-content-area">${data.content}</div>`;
+    }else document.getElementById('modal-mail-body').innerHTML = `<div class="empty-state">❌ ${data.error}</div>`;
+  }catch(e){ document.getElementById('modal-mail-body').innerHTML = '<div class="empty-state">❌ Lỗi</div>'; }
+}
+function showDeleteModal(email){ emailToDelete = email; document.getElementById('delete-email-name').textContent = email; openModal('modal-delete'); }
+async function confirmDelete(){
+  if(!emailToDelete) return;
+  try{
+    const data = await apiCall('/api/delete_email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:emailToDelete})});
+    if(data.success){ toast('Đã xóa','success'); if(currentEmail===emailToDelete){ currentEmail=null; document.getElementById('currentEmailDisplay').textContent='Chưa chọn email'; document.getElementById('mailbox').innerHTML='<div class="empty-state">Chọn email</div>'; } loadEmails(); }
+    else toast(data.error,'error');
+  }catch(e){ toast('Lỗi','error'); }
+  closeModal('modal-delete'); emailToDelete=null;
+}
+
+// ==================== COIN & SHOP ====================
+function openCoinModal(){
+  const sess = getSession(); if(!sess) return;
+  const u = getUsers()[sess.username];
+  document.getElementById('modal-coin-amount').textContent = u.coins;
+  const subEl = document.getElementById('modal-sub-status');
+  if(isSubActive()) subEl.innerHTML = `<span class="sub-status sub-active">✅ Hết hạn ${new Date(u.sub.expires).toLocaleDateString('vi-VN')}</span>`;
+  else subEl.innerHTML = `<span class="sub-status sub-expired">❌ Chưa kích hoạt</span>`;
+  openModal('modal-coin');
+}
+function collectCoins(){
+  const sess = getSession(); if(!sess) return;
+  const users = getUsers(); const u = users[sess.username];
+  const last = u.lastCollect ? new Date(u.lastCollect) : null;
+  if(last && (new Date()-last)/3600000 < 24){ toast('Đã nhặt hôm nay','error'); return; }
+  const amount = Math.floor(Math.random()*3)+1;
+  u.coins += amount; u.lastCollect = new Date().toISOString();
+  saveUsers(users); loadCoinsAndSub();
+  toast(`🎁 Nhặt được ${amount} xu!`,'success');
+  openCoinModal();
+}
+function buyPlan(plan, cost){
+  const sess = getSession(); if(!sess) return;
+  const users = getUsers(); const u = users[sess.username];
+  if(u.coins < cost){ toast(`Thiếu ${cost-u.coins} xu`,'error'); return; }
+  u.coins -= cost;
+  const exp = new Date();
+  if(plan==='month') exp.setMonth(exp.getMonth()+1); else exp.setFullYear(exp.getFullYear()+1);
+  u.sub = {active:true, expires:exp.toISOString()};
+  saveUsers(users); loadCoinsAndSub();
+  toast('Kích hoạt thành công!','success'); closeModal('modal-coin');
+}
+
+// ==================== SUPPORT (localStorage) ====================
+function toggleSupport(){ document.getElementById('support-window').classList.toggle('open'); renderSupport(); }
+function renderSupport(){
+  const sess = getSession(); if(!sess) return;
+  const msgs = JSON.parse(localStorage.getItem(STORAGE_SUPPORT)||'[]').filter(m=>m.user===sess.username);
+  const el = document.getElementById('support-messages');
+  el.innerHTML = `<div class="support-msg system">👋 Hỗ trợ TempMail Pro</div><div class="support-msg system">📞 0383376202</div>`;
+  msgs.forEach(m=>{ const d=document.createElement('div'); d.className=`support-msg ${m.role}`; d.innerHTML=escHtml(m.text)+`<br><small>${new Date(m.time).toLocaleTimeString()}</small>`; el.appendChild(d); });
+  el.scrollTop = el.scrollHeight;
+}
+function sendSupportMsg(){
+  const sess = getSession(); if(!sess) return;
+  const input = document.getElementById('support-input'); const text = input.value.trim(); if(!text) return;
+  const msgs = JSON.parse(localStorage.getItem(STORAGE_SUPPORT)||'[]');
+  msgs.push({user:sess.username, role:'user', text, time:new Date().toISOString()});
+  localStorage.setItem(STORAGE_SUPPORT, JSON.stringify(msgs));
+  input.value=''; renderSupport(); toast('Đã gửi hỗ trợ','success');
+}
+
+// ==================== ADMIN ====================
+function showAdminPanel(){
+  showView('admin');
+  loadAdminData();
+  setInterval(loadAdminData, 10000);
+}
+function loadAdminData(){
+  const users = getUsers();
+  const msgs = JSON.parse(localStorage.getItem(STORAGE_SUPPORT)||'[]');
+  document.getElementById('admin-ticket-count').textContent = msgs.length;
+  const ticketEl = document.getElementById('admin-tickets');
+  if(!msgs.length) ticketEl.innerHTML = '<div class="empty-state">Chưa có tin nhắn</div>';
+  else {
+    const grouped = {}; msgs.forEach(m=>{ if(!grouped[m.user]) grouped[m.user]=[]; grouped[m.user].push(m); });
+    ticketEl.innerHTML = Object.entries(grouped).map(([uname, um])=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--accent);">👤 ${uname}</span><span>${um.length} tin</span></div>
+      ${um.slice(-3).map(m=>`<div style="margin-top:8px;"><div>${m.role==='user'?'🙋':'🛡️'} ${escHtml(m.text)}</div><div style="font-size:0.75em;color:var(--text3);">${new Date(m.time).toLocaleString()}</div></div>`).join('')}
+      <div style="margin-top:12px;display:flex;gap:8px;"><input id="reply-${uname}" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;color:#fff;" placeholder="Phản hồi..."><button class="btn btn-primary btn-xs" onclick="adminReply('${uname}')">Gửi</button></div>
+    </div>`).join('');
+  }
+  const userList = Object.entries(users);
+  document.getElementById('admin-user-count').textContent = userList.length;
+  document.getElementById('admin-users').innerHTML = userList.map(([n,u])=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;">
+    <div><strong>${n}</strong><br><span style="font-size:0.75em;">${new Date(u.created).toLocaleDateString()}</span></div>
+    <div style="text-align:right;"><span style="color:var(--coin);">🪙 ${u.coins}</span><br><span class="${u.sub?.active && new Date(u.sub.expires)>new Date()?'sub-active':'sub-expired'}" style="font-size:0.7em;">${u.sub?.active?'✅':'❌'}</span></div>
+  </div>`).join('');
+}
+function adminReply(user){
+  const input = document.getElementById('reply-'+user); if(!input) return;
+  const text = input.value.trim(); if(!text) return;
+  const msgs = JSON.parse(localStorage.getItem(STORAGE_SUPPORT)||'[]');
+  msgs.push({user, role:'admin', text, time:new Date().toISOString()});
+  localStorage.setItem(STORAGE_SUPPORT, JSON.stringify(msgs));
+  input.value=''; loadAdminData(); toast('Đã phản hồi','success');
+}
+
+// ==================== SIDEBAR & INIT ====================
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.querySelector('.sidebar-overlay').classList.toggle('open');
+}
+window.onload = ()=>{
+  const sess = getSession();
+  if(sess){
+    if(sess.isAdmin) showAdminPanel();
+    else showDashboard(sess.username);
+  }
+  // keep alive
+  setInterval(()=>{ if(currentEmail) checkMailbox(); },30000);
+  // Enter key
+  document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+  document.getElementById('reg-pass2').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+};
+</script>
+</body>
+</html>
